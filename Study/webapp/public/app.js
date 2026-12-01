@@ -157,7 +157,7 @@
       '<div><dt>Budget</dt><dd>' + usd(P.budget_usd) + '</dd></div>' +
       '<div><dt>Remaining</dt><dd>' + usd(P.remaining_usd) + '</dd></div>' +
       '<div><dt>Projected total</dt><dd>' + usd(P.expected_total_usd) + '</dd></div>' +
-      '<div><dt>ETA</dt><dd>' + mins(P.eta_minutes) + '</dd></div></dl>' +
+      '<div><dt>ETA</dt><dd>' + mins(P.eta_minutes) + (typeof P.eta_minutes === 'number' && P.eta_minutes > 0 ? ' <span class="sub">' + (P.eta_minutes < 240 ? 'under' : 'over') + ' 4 h target</span>' : '') + '</dd></div></dl>' +
       (over ? notice('warn', 'Projected total is <strong>' + usd(P.expected_total_usd - P.budget_usd) + '</strong> over budget. The coordinator stops handing out jobs at the cap.') : '')));
 
     var I = S.intake, perMin = I.rolling5m.tokens / 5;
@@ -284,7 +284,7 @@
     }).join('');
     return '<form data-form="docker"><div class="fields">' +
       '<div><label for="dk-count">Containers</label><input id="dk-count" name="count" type="number" min="1" max="' + D.max + '" step="1" required value="1"></div>' +
-      '<div><label for="dk-slots">Slots each</label><input id="dk-slots" name="slots" type="number" min="1" max="16" step="1" required value="4"></div></div>' +
+      '<div><label for="dk-slots">Slots each</label><input id="dk-slots" name="slots" type="number" min="1" max="64" step="1" required value="4"></div></div>' +
       '<div class="row"><button type="submit" class="btn btn-primary">Start workers</button> ' +
       '<button type="button" class="btn btn-danger" data-action="docker-stop" data-name=""' + (D.containers.length ? '' : ' disabled') + '>Remove all</button></div></form>' +
       '<p class="hint">Image ' + esc(D.image) + '; up to ' + D.max + ' running. Each container connects back to this console as a worker.</p>' +

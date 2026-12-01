@@ -40,7 +40,7 @@ function create({ env = process.env, run = defaultRun, port = 8080 } = {}) {
   async function start(count, slots) {
     if (!enabled) throw new Error('docker workers are disabled (set DOCKER_WORKERS=1)');
     if (!Number.isInteger(count) || count < 1) throw new Error('count must be a positive integer');
-    if (!Number.isInteger(slots) || slots < 1 || slots > 16) throw new Error('slots must be 1-16');
+    if (!Number.isInteger(slots) || slots < 1 || slots > 64) throw new Error('slots must be 1-64');
     await refresh();
     if (!snap.available) throw new Error(`docker unavailable: ${snap.error}`);
     const live = snap.containers.filter((c) => c.state === 'running').length;
