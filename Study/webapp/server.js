@@ -33,7 +33,8 @@ function optional(name) {
 function createApp(opts = {}) {
   const env = opts.env || process.env;
   const production = env.NODE_ENV === 'production';
-  if (production && (!env.APP_PASSWORD || !env.WORKER_TOKEN)) throw new Error('APP_PASSWORD and WORKER_TOKEN are required in production');
+  const publicDemo = env.PUBLIC_DEMO === '1'; // static UI on its bundled demo data only: no login, API or workers
+  if (production && !publicDemo && (!env.APP_PASSWORD || !env.WORKER_TOKEN)) throw new Error('APP_PASSWORD and WORKER_TOKEN are required in production');
   const dataDir = path.resolve(opts.dataDir || env.DATA_DIR || './data');
   const studyDir = path.resolve(opts.studyDir || env.STUDY_DIR || path.join(__dirname, '..'));
   const publicDir = path.join(__dirname, 'public');
@@ -352,6 +353,13 @@ function createApp(opts = {}) {
     const p = url.pathname;
     const parts = p.split('/'); // ['', 'api', ...]
     if (p === '/healthz') return json(res, 200, { ok: true });
+    if (publicDemo) {
+      // app.js runs every action against demo-state.json in the browser when ?demo=1, so nothing reaches the server
+      if ((p === '/' && url.searchParams.get('demo') !== '1') || p === '/login.html') { res.writeHead(302, { Location: '/?demo=1' }); return res.end(); }
+      if (p.startsWith('/api/') || p.startsWith('/rate/frame/') || p.startsWith('/human/')) return json(res, 403, { error: 'read-only demo' });
+      if (req.method === 'GET' && serveStatic(req, res, p)) return;
+      return json(res, 404, { error: 'not found' });
+    }
     if (p === '/api/login' && req.method === 'POST') {
       const r = auth.login(req, (await body(req)).password);
       if (r.limited) { res.setHeader('Retry-After', '60'); return json(res, 429, { error: 'too many attempts' }); }

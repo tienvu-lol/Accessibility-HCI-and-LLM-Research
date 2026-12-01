@@ -16,6 +16,7 @@ Two services from this one repo, both with **Root Directory = `Study`** (the Doc
    - optional initial keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`; keys can also be set from the UI (memory only, never persisted)
    - `DATA_DIR=/data`, `PORT=8080` are already set in the image. `MOCK_PROVIDERS=1` runs everything without real API calls (use it for a dry run); `DEMO=1` serves synthetic data.
 4. Generate a public domain. Healthcheck is `/healthz`.
+5. Public demo instead: set only `PUBLIC_DEMO=1`. The server then needs no password or token, skips the login page and serves the UI on its bundled demo data (`/?demo=1`); every `/api/*` call is refused with 403, so nothing can be changed or run.
 
 ## 2. Worker service
 1. New service from the same repo, Root Directory `Study`, config path `webapp/railway.worker.json` (example `numReplicas: 3`).
